@@ -13,6 +13,7 @@ ErrorDocument 404 /404.html
   RewriteRule ^about\.html$ /about/ [R=301,L]
   RewriteRule ^goals\.html$ /about/ [R=301,L]
   RewriteRule ^goals-objectives\.html$ /about/ [R=301,L]
+  RewriteRule ^objective_goals\.html$ /conservation/ [R=301,L]
   RewriteRule ^conservation\.html$ /conservation/ [R=301,L]
   RewriteRule ^activities\.html$ /research/ [R=301,L]
   RewriteRule ^projects\.html$ /research/ [R=301,L]
