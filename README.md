@@ -14,20 +14,25 @@ Then open `http://127.0.0.1:4173/`. Do not open the HTML files directly because 
 
 ## Deployment
 
-Copy the complete directory to the web root. IIS can use the included `web.config` for clean-directory defaults, custom 404 handling, AVIF MIME support and permanent redirects from the former `.html` URLs.
+Every push to `main` deploys the production website to the FTP directory configured in GitHub. The workflow is in `.github/workflows/deploy.yml` and can also be started manually from the repository's Actions page.
 
-For Apache, translate the mappings in `docs/redirect-plan.md` into `.htaccess` rules. For another static host, configure the same redirects in that provider's redirect file or control panel.
+Configure these GitHub repository secrets under **Settings > Secrets and variables > Actions**:
+
+- `FTP_SERVER`
+- `FTP_USERNAME`
+- `FTP_PASSWORD`
+
+Configure this repository variable in the **Variables** tab:
+
+- `FTP_SERVER_DIR` = `public_html/`
+
+The workflow uses standard FTP on port 21. It excludes repository metadata, tests, internal documentation, `README.md` and the IIS-only `web.config` from the upload. The included `.htaccess` provides the Apache custom 404 page, AVIF MIME support, caching and permanent redirects from former URLs.
+
+If the host later supports FTPS or SFTP, migrate away from unencrypted FTP and update the workflow protocol and port accordingly.
 
 ## GitHub publishing
 
-This directory is initialized as a Git repository on the `main` branch. To publish it after creating an empty GitHub repository:
-
-```powershell
-git remote add origin https://github.com/YOUR-ACCOUNT/YOUR-REPOSITORY.git
-git push -u origin main
-```
-
-Do not add form-service secrets to the repository. Keep `.env` files local and store production secrets in the selected hosting or form-service settings.
+The repository is hosted at `https://github.com/rbrahim/greenconservation-website`. Do not add FTP or form-service secrets to the repository; store them only in GitHub Actions secrets or the selected service's secure settings.
 
 ## Research form
 
