@@ -18,6 +18,17 @@ Copy the complete directory to the web root. IIS can use the included `web.confi
 
 For Apache, translate the mappings in `docs/redirect-plan.md` into `.htaccess` rules. For another static host, configure the same redirects in that provider's redirect file or control panel.
 
+## GitHub publishing
+
+This directory is initialized as a Git repository on the `main` branch. To publish it after creating an empty GitHub repository:
+
+```powershell
+git remote add origin https://github.com/YOUR-ACCOUNT/YOUR-REPOSITORY.git
+git push -u origin main
+```
+
+Do not add form-service secrets to the repository. Keep `.env` files local and store production secrets in the selected hosting or form-service settings.
+
 ## Research form
 
 The form currently performs browser-side validation only and sends no information. Submission settings are isolated in `assets/js/form-config.js`.
