@@ -25,11 +25,11 @@ jobs:
       - name: Upload static website
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
-          server: ${{ secrets.FTP_SERVER }}
+          server: ${{ vars.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftp
-          port: 21
+          port: ${{ vars.FTP_PORT }}
           server-dir: ${{ vars.FTP_SERVER_DIR }}
           exclude: |
             **/.git*
