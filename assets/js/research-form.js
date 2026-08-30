@@ -1,0 +1,14 @@
+const form=document.querySelector('#research-form');
+if(form){
+  const summary=document.querySelector('#form-errors');
+  const confirmation=document.querySelector('#form-confirmation');
+  const conditionalNames=['hasSamples','hasHazards','hasInterviews','hasCommunity'];
+  const updateConditional=(name)=>{const selected=form.querySelector(`[name="${name}"]:checked`);const panel=form.querySelector(`[data-conditional="${name}"]`);if(!panel)return;const show=selected?.value==='yes';panel.hidden=!show;panel.querySelectorAll('textarea,input,select').forEach((field)=>{field.required=show;if(!show){field.value='';field.removeAttribute('aria-invalid')}})};
+  conditionalNames.forEach((name)=>{form.querySelectorAll(`[name="${name}"]`).forEach((input)=>input.addEventListener('change',()=>updateConditional(name)));updateConditional(name)});
+  form.addEventListener('input',(event)=>event.target.removeAttribute('aria-invalid'));
+  form.addEventListener('submit',async(event)=>{event.preventDefault();summary.hidden=true;summary.querySelector('ul').innerHTML='';const invalid=[...form.querySelectorAll(':invalid')];if(invalid.length){invalid.forEach((field)=>field.setAttribute('aria-invalid','true'));const names=[...new Set(invalid.map((field)=>field.closest('label, .choice-group, .yes-no')?.textContent.trim().replace(/\s+/g,' ')||'Required field'))];names.slice(0,12).forEach((name)=>{const li=document.createElement('li');li.textContent=name;summary.querySelector('ul').append(li)});summary.hidden=false;summary.focus();invalid[0].focus();return;}
+    const config=window.GREEN_CONSERVATION_FORM_CONFIG||{};if(config.submissionEnabled&&config.endpoint){try{const response=await fetch(config.endpoint,{method:config.method||'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});if(!response.ok)throw new Error('Submission failed');confirmation.querySelector('h2').textContent='Thank you. Your research request has been received.';confirmation.querySelector('p').textContent='Green Conservation Foundation will review the information and may contact you for clarification or additional documents. Submission does not constitute approval or access.';}catch(error){summary.hidden=false;summary.querySelector('h3').textContent='Your request could not be submitted';const li=document.createElement('li');li.textContent='Please try again later or contact Green Conservation Foundation.';summary.querySelector('ul').append(li);summary.focus();return;}}
+    form.hidden=true;confirmation.hidden=false;confirmation.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  document.querySelector('[data-return-form]')?.addEventListener('click',()=>{confirmation.hidden=true;form.hidden=false;form.scrollIntoView({behavior:'smooth',block:'start'})});
+}
