@@ -7,7 +7,7 @@
   "postmark": {
     "token": "postmark_server_token",
     "from": "website@greenconservation.net",
-    "to": "GreenConservation@outlook.com"
+    "to": "notifications@example.com"
   },
   "admin": {
     "username": "admin",
