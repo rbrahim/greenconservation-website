@@ -16,9 +16,6 @@ try {
     if ($originHost !== '' && $baseHost !== '' && $originHost !== $baseHost) {
         gc_json(['success' => false, 'message' => 'This submission source is not allowed.'], 403);
     }
-    if (trim((string) ($_POST['website'] ?? '')) !== '') {
-        gc_json(['success' => true, 'reference' => 'RECEIVED'], 201);
-    }
     $type = (string) ($_POST['formType'] ?? '');
     if (!in_array($type, ['research', 'contact'], true)) {
         gc_json(['success' => false, 'message' => 'Unknown form type.'], 422);

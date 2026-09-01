@@ -57,3 +57,14 @@ jobs:
             **/storage/uploads/**
             README.md
             web.config
+
+      - name: Verify live backend
+        env:
+          CMS_USERNAME: ${{ secrets.CMS_USERNAME }}
+          CMS_PASSWORD: ${{ secrets.CMS_PASSWORD }}
+        run: >-
+          curl --fail-with-body --silent --show-error --retry 2
+          --request POST
+          --header "X-CMS-Username: ${CMS_USERNAME}"
+          --header "X-CMS-Password: ${CMS_PASSWORD}"
+          https://greenconservation.net/api/health.php

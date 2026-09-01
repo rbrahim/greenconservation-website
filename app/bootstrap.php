@@ -68,6 +68,10 @@ function gc_install_schema(PDO $pdo): void
         INDEX idx_submissions_type_status (type, status),
         INDEX idx_submissions_email (email)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $deletedColumn = $pdo->query("SHOW COLUMNS FROM submissions LIKE 'deleted_at'")->fetchColumn();
+    if (!$deletedColumn) {
+        $pdo->exec('ALTER TABLE submissions ADD COLUMN deleted_at DATETIME NULL, ADD COLUMN deleted_by_user_id BIGINT UNSIGNED NULL, ADD INDEX idx_submissions_deleted (deleted_at)');
+    }
     $pdo->exec("CREATE TABLE IF NOT EXISTS cms_users (
         id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
         username VARCHAR(80) NOT NULL UNIQUE,
