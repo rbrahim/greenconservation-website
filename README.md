@@ -1,6 +1,6 @@
 # Green Conservation Foundation website
 
-Static, English-language website for Green Conservation Foundation. The production files are plain HTML, CSS, JavaScript and optimized media; Firebase is not used.
+English-language website for Green Conservation Foundation. Public pages use HTML, CSS and JavaScript; PHP and MySQL power secure form submissions and the lightweight CMS.
 
 ## Local testing
 
@@ -34,20 +34,32 @@ If the host later supports FTPS or SFTP, migrate away from unencrypted FTP and u
 
 The repository is hosted at `https://github.com/rbrahim/greenconservation-website`. Do not add FTP or form-service secrets to the repository; store them only in GitHub Actions secrets or the selected service's secure settings.
 
-## Research form
+## Forms and CMS
 
-The form currently performs browser-side validation only and sends no information. Submission settings are isolated in `assets/js/form-config.js`.
+Research requests and contact messages are submitted to `api/submit.php`. The endpoint validates the fields and upload, applies short-lived session rate limiting without storing IP addresses, stores the submission in MySQL, and sends a notification through Postmark. Research uploads are stored under `storage/uploads`, blocked from direct web access, and can only be downloaded by an authenticated CMS user.
 
-Before launch with online submissions:
+The CMS is available at `/cms/`. It provides an inbox, filters, search, submission details, workflow statuses, protected attachment downloads and Postmark resend controls.
 
-1. Select a secure form service or API that supports privacy controls and appropriate retention.
-2. Set `submissionEnabled` to `true` and add its HTTPS endpoint.
-3. Confirm the request payload expected by the service.
-4. Add CSRF, bot protection and rate limiting where supported.
-5. Add secure file storage before enabling proposal uploads.
-6. Test successful, failed and duplicate submissions.
+### Production requirements
 
-Do not enable uploads by changing the interface alone. The receiving service must validate file type, size, malware and access controls.
+- PHP 8.1 or newer with PDO MySQL, cURL and Fileinfo extensions
+- MySQL 5.7+/MariaDB 10.4+ with a dedicated database and user
+- HTTPS
+- A writable `storage/uploads` directory for the PHP process
+- Apache support for `.htaccess` and `Require all denied`
+
+Create the following GitHub Actions repository secrets before deploying:
+
+- `DB_DSN`, for example `mysql:host=localhost;dbname=green_conservation;charset=utf8mb4`
+- `DB_USER`
+- `DB_PASSWORD`
+- `POSTMARK_SERVER_TOKEN`
+- `POSTMARK_FROM_EMAIL` (a verified Postmark sender)
+- `FORM_NOTIFICATION_EMAIL`
+- `CMS_USERNAME`
+- `CMS_PASSWORD` (use a long, unique password; deployment stores only its hash in the live config)
+
+The deployment refuses to run if any required application secret is missing. It hashes the CMS password and builds `app/config.production.json` inside the GitHub runner immediately before FTP upload; the generated file is ignored by Git and denied public access. The database table is created automatically on the first CMS visit or form submission.
 
 ## Content maintenance
 

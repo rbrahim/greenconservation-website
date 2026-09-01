@@ -1,4 +1,4 @@
-DirectoryIndex index.html
+DirectoryIndex index.html index.php
 ErrorDocument 404 /404.html
 
 <IfModule mod_mime.c>
@@ -24,6 +24,10 @@ ErrorDocument 404 /404.html
   RewriteRule ^contact\.html$ /contact/ [R=301,L]
   RewriteRule ^forum(?:/.*)?$ /research/ [R=301,L]
 </IfModule>
+
+<FilesMatch "^(config\.(local|production)\.json|\.env.*)$">
+  Require all denied
+</FilesMatch>
 
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"

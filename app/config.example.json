@@ -1,0 +1,19 @@
+{
+  "database": {
+    "dsn": "mysql:host=localhost;dbname=green_conservation;charset=utf8mb4",
+    "user": "database_user",
+    "password": "database_password"
+  },
+  "postmark": {
+    "token": "postmark_server_token",
+    "from": "website@greenconservation.net",
+    "to": "GreenConservation@outlook.com"
+  },
+  "admin": {
+    "username": "admin",
+    "password_hash": "$2y$12$replace_with_a_password_hash"
+  },
+  "app": {
+    "base_url": "https://greenconservation.net"
+  }
+}

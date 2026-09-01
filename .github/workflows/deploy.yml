@@ -22,6 +22,18 @@ jobs:
       - name: Check out website
         uses: actions/checkout@v6
 
+      - name: Build secure application configuration
+        env:
+          DB_DSN: ${{ secrets.DB_DSN }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          POSTMARK_SERVER_TOKEN: ${{ secrets.POSTMARK_SERVER_TOKEN }}
+          POSTMARK_FROM_EMAIL: ${{ secrets.POSTMARK_FROM_EMAIL }}
+          FORM_NOTIFICATION_EMAIL: ${{ secrets.FORM_NOTIFICATION_EMAIL }}
+          CMS_USERNAME: ${{ secrets.CMS_USERNAME }}
+          CMS_PASSWORD: ${{ secrets.CMS_PASSWORD }}
+        run: php tools/build-production-config.php
+
       - name: Upload static website
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
@@ -37,5 +49,8 @@ jobs:
             **/.github/**
             **/docs/**
             **/tests/**
+            **/tools/**
+            **/app/config.example.json
+            **/storage/uploads/**
             README.md
             web.config

@@ -9,6 +9,10 @@ desktop.ini
 .env
 .env.*
 *.log
+app/config.local.json
+app/config.production.json
+storage/uploads/*
+!storage/uploads/.gitkeep
 
 # Temporary audit assets
 assets/images/logo-audit.png
