@@ -68,6 +68,24 @@ function gc_install_schema(PDO $pdo): void
         INDEX idx_submissions_type_status (type, status),
         INDEX idx_submissions_email (email)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS cms_users (
+        id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        username VARCHAR(80) NOT NULL UNIQUE,
+        display_name VARCHAR(120) NOT NULL,
+        email VARCHAR(254) NULL,
+        password_hash VARCHAR(255) NOT NULL,
+        role VARCHAR(24) NOT NULL DEFAULT 'reviewer',
+        is_active TINYINT(1) NOT NULL DEFAULT 1,
+        last_login_at DATETIME NULL,
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        INDEX idx_cms_users_active (is_active)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $admin = gc_config()['admin'] ?? [];
+    if (!empty($admin['username']) && !empty($admin['password_hash'])) {
+        $seed = $pdo->prepare("INSERT INTO cms_users (username, display_name, password_hash, role) VALUES (?, ?, ?, 'admin') ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash), role = 'admin', is_active = 1");
+        $seed->execute([(string) $admin['username'], (string) $admin['username'], (string) $admin['password_hash']]);
+    }
     $installed = true;
 }
 
@@ -132,7 +150,7 @@ function gc_enforce_public_rate_limit(): void
 function gc_admin_authenticated(): bool
 {
     gc_start_admin_session();
-    return ($_SESSION['admin_authenticated'] ?? false) === true;
+    return ($_SESSION['admin_authenticated'] ?? false) === true && !empty($_SESSION['admin_user_id']);
 }
 
 function gc_require_admin(): void
@@ -140,6 +158,21 @@ function gc_require_admin(): void
     if (!gc_admin_authenticated()) {
         header('Location: /cms/login.php');
         exit;
+    }
+}
+
+function gc_current_user_is_admin(): bool
+{
+    gc_start_admin_session();
+    return ($_SESSION['admin_role'] ?? 'admin') === 'admin';
+}
+
+function gc_require_admin_role(): void
+{
+    gc_require_admin();
+    if (!gc_current_user_is_admin()) {
+        http_response_code(403);
+        exit('You do not have permission to manage CMS users.');
     }
 }
 

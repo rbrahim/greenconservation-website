@@ -38,7 +38,7 @@ The repository is hosted at `https://github.com/rbrahim/greenconservation-websit
 
 Research requests and contact messages are submitted to `api/submit.php`. The endpoint validates the fields and upload, applies short-lived session rate limiting without storing IP addresses, stores the submission in MySQL, and sends a notification through Postmark. Research uploads are stored under `storage/uploads`, blocked from direct web access, and can only be downloaded by an authenticated CMS user.
 
-The CMS is available at `/cms/`. It provides an inbox, filters, search, submission details, workflow statuses, protected attachment downloads and Postmark resend controls.
+The CMS is available at `/cms/`. It provides an inbox, filters, search, submission details, workflow statuses, protected attachment downloads and Postmark resend controls. Administrators can create and activate/deactivate CMS users. Reviewer accounts can manage submissions but cannot manage users. The GitHub-configured CMS account is maintained as the primary administrator.
 
 ### Production requirements
 
